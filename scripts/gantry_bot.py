@@ -534,8 +534,6 @@ def build_controls_md(state: dict, lang: str) -> str:
     )
 
     return "\n".join([
-        f'<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sec-play{sfx}-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/sec-play{sfx}-light.svg" /><img alt="Connect Four" src="./assets/sec-play{sfx}-light.svg" width="100%" /></picture>',
-        "",
         f'<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/c4-board{sfx}-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/c4-board{sfx}-light.svg" /><img alt="Gantry-4 Connect Four Board" src="./assets/c4-board{sfx}-light.svg" width="100%" /></picture>',
         "",
         '<p align="center">',
