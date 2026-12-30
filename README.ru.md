@@ -5,7 +5,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/hero-ru-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="./assets/hero-ru-light.svg" />
-  <img alt="Egor Balakin — Nojatij" src="./assets/hero-ru-light.svg" width="100%" />
+  <img alt="Egor Balakin — Инженер-робототехник" src="./assets/hero-ru-light.svg" width="100%" />
 </picture>
 
 <br/>
@@ -24,11 +24,11 @@
   <img alt="Избранные проекты" src="./assets/sec-work-ru-light.svg" width="100%" />
 </picture>
 
-<a href="https://github.com/Nojatij/data_driven_project">
+<a href="https://github.com/Nojatij/anycubic-slicer-mcp">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/row-data_driven_project-ru-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/row-data_driven_project-ru-light.svg" />
-    <img alt="data_driven_project" src="./assets/row-data_driven_project-ru-light.svg" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/row-anycubic-slicer-mcp-ru-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/row-anycubic-slicer-mcp-ru-light.svg" />
+    <img alt="anycubic-slicer-mcp" src="./assets/row-anycubic-slicer-mcp-ru-light.svg" width="100%" />
   </picture>
 </a><a href="https://github.com/Nojatij/academic-humanizer-ru">
   <picture>
@@ -36,11 +36,11 @@
     <source media="(prefers-color-scheme: light)" srcset="./assets/row-academic-humanizer-ru-ru-light.svg" />
     <img alt="academic-humanizer-ru" src="./assets/row-academic-humanizer-ru-ru-light.svg" width="100%" />
   </picture>
-</a><a href="https://github.com/Nojatij/anycubic-slicer-mcp">
+</a><a href="https://github.com/Nojatij/WatchdripService">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/row-anycubic-slicer-mcp-ru-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/row-anycubic-slicer-mcp-ru-light.svg" />
-    <img alt="anycubic-slicer-mcp" src="./assets/row-anycubic-slicer-mcp-ru-light.svg" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/row-WatchdripService-ru-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/row-WatchdripService-ru-light.svg" />
+    <img alt="WatchdripService" src="./assets/row-WatchdripService-ru-light.svg" width="100%" />
   </picture>
 </a><a href="https://github.com/Nojatij/res_sim_project">
   <picture>
@@ -48,11 +48,11 @@
     <source media="(prefers-color-scheme: light)" srcset="./assets/row-res_sim_project-ru-light.svg" />
     <img alt="res_sim_project" src="./assets/row-res_sim_project-ru-light.svg" width="100%" />
   </picture>
-</a><a href="https://github.com/Nojatij/WatchdripService">
+</a><a href="https://github.com/Nojatij/data_driven_project">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/row-WatchdripService-ru-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/row-WatchdripService-ru-light.svg" />
-    <img alt="WatchdripService" src="./assets/row-WatchdripService-ru-light.svg" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/row-data_driven_project-ru-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/row-data_driven_project-ru-light.svg" />
+    <img alt="data_driven_project" src="./assets/row-data_driven_project-ru-light.svg" width="100%" />
   </picture>
 </a><a href="https://github.com/Nojatij/user-segmentation-service">
   <picture>
@@ -82,24 +82,15 @@
 
 <br/>
 
-<!-- TTT:START -->
-<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sec-play-ru-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/sec-play-ru-light.svg" /><img alt="Play" src="./assets/sec-play-ru-light.svg" width="100%" /></picture>
+<!-- GAME:START -->
+<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sec-play-ru-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/sec-play-ru-light.svg" /><img alt="Connect Four" src="./assets/sec-play-ru-light.svg" width="100%" /></picture>
 
-<table>
-  <tr>
-    <td valign="top" width="252">
-      <a href="https://github.com/Nojatij/Nojatij/issues/new?title=ttt%3Amove%3A0&body=Move+on+cell+1"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/ttt-c0-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/ttt-c0-light.svg" /><img alt="Cell 1" src="./assets/ttt-c0-light.svg" width="68" height="68" /></picture></a><a href="https://github.com/Nojatij/Nojatij/issues/new?title=ttt%3Amove%3A1&body=Move+on+cell+2"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/ttt-c1-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/ttt-c1-light.svg" /><img alt="Cell 2" src="./assets/ttt-c1-light.svg" width="68" height="68" /></picture></a><a href="https://github.com/Nojatij/Nojatij/issues/new?title=ttt%3Amove%3A2&body=Move+on+cell+3"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/ttt-c2-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/ttt-c2-light.svg" /><img alt="Cell 3" src="./assets/ttt-c2-light.svg" width="68" height="68" /></picture></a><br/>
-      <a href="https://github.com/Nojatij/Nojatij/issues/new?title=ttt%3Amove%3A3&body=Move+on+cell+4"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/ttt-c3-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/ttt-c3-light.svg" /><img alt="Cell 4" src="./assets/ttt-c3-light.svg" width="68" height="68" /></picture></a><a href="https://github.com/Nojatij/Nojatij/issues/new?title=ttt%3Amove%3A4&body=Move+on+cell+5"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/ttt-c4-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/ttt-c4-light.svg" /><img alt="Cell 5" src="./assets/ttt-c4-light.svg" width="68" height="68" /></picture></a><a href="https://github.com/Nojatij/Nojatij/issues/new?title=ttt%3Amove%3A5&body=Move+on+cell+6"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/ttt-c5-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/ttt-c5-light.svg" /><img alt="Cell 6" src="./assets/ttt-c5-light.svg" width="68" height="68" /></picture></a><br/>
-      <a href="https://github.com/Nojatij/Nojatij/issues/new?title=ttt%3Amove%3A6&body=Move+on+cell+7"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/ttt-c6-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/ttt-c6-light.svg" /><img alt="Cell 7" src="./assets/ttt-c6-light.svg" width="68" height="68" /></picture></a><a href="https://github.com/Nojatij/Nojatij/issues/new?title=ttt%3Amove%3A7&body=Move+on+cell+8"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/ttt-c7-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/ttt-c7-light.svg" /><img alt="Cell 8" src="./assets/ttt-c7-light.svg" width="68" height="68" /></picture></a><a href="https://github.com/Nojatij/Nojatij/issues/new?title=ttt%3Amove%3A8&body=Move+on+cell+9"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/ttt-c8-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/ttt-c8-light.svg" /><img alt="Cell 9" src="./assets/ttt-c8-light.svg" width="68" height="68" /></picture></a>
-    </td>
-    <td valign="top">
-      <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/ttt-panel-ru-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/ttt-panel-ru-light.svg" /><img alt="Scoreboard" src="./assets/ttt-panel-ru-light.svg" width="100%" /></picture>
-      <br/><br/>
-      <a href="https://github.com/Nojatij/Nojatij/issues/new?title=ttt%3Areset&body=Reset+board"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/ttt-reset-ru-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/ttt-reset-ru-light.svg" /><img alt="Reset" src="./assets/ttt-reset-ru-light.svg" width="180" height="28" /></picture></a>
-    </td>
-  </tr>
-</table>
-<!-- TTT:END -->
+<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/c4-board-ru-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/c4-board-ru-light.svg" /><img alt="Gantry-4 Connect Four Board" src="./assets/c4-board-ru-light.svg" width="100%" /></picture>
+
+<p align="center">
+  <a href="https://github.com/Nojatij/Nojatij/issues/new?title=c4%3Acol%3A0&body=Drop+disc+in+column+1"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/c4-col-0-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/c4-col-0-light.svg" /><img alt="Drop column 1" src="./assets/c4-col-0-light.svg" width="78" height="34" /></picture></a>&nbsp;<a href="https://github.com/Nojatij/Nojatij/issues/new?title=c4%3Acol%3A1&body=Drop+disc+in+column+2"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/c4-col-1-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/c4-col-1-light.svg" /><img alt="Drop column 2" src="./assets/c4-col-1-light.svg" width="78" height="34" /></picture></a>&nbsp;<a href="https://github.com/Nojatij/Nojatij/issues/new?title=c4%3Acol%3A2&body=Drop+disc+in+column+3"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/c4-col-2-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/c4-col-2-light.svg" /><img alt="Drop column 3" src="./assets/c4-col-2-light.svg" width="78" height="34" /></picture></a>&nbsp;<a href="https://github.com/Nojatij/Nojatij/issues/new?title=c4%3Acol%3A3&body=Drop+disc+in+column+4"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/c4-col-3-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/c4-col-3-light.svg" /><img alt="Drop column 4" src="./assets/c4-col-3-light.svg" width="78" height="34" /></picture></a>&nbsp;<a href="https://github.com/Nojatij/Nojatij/issues/new?title=c4%3Acol%3A4&body=Drop+disc+in+column+5"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/c4-col-4-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/c4-col-4-light.svg" /><img alt="Drop column 5" src="./assets/c4-col-4-light.svg" width="78" height="34" /></picture></a>&nbsp;<a href="https://github.com/Nojatij/Nojatij/issues/new?title=c4%3Acol%3A5&body=Drop+disc+in+column+6"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/c4-col-5-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/c4-col-5-light.svg" /><img alt="Drop column 6" src="./assets/c4-col-5-light.svg" width="78" height="34" /></picture></a>&nbsp;<a href="https://github.com/Nojatij/Nojatij/issues/new?title=c4%3Acol%3A6&body=Drop+disc+in+column+7"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/c4-col-6-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/c4-col-6-light.svg" /><img alt="Drop column 7" src="./assets/c4-col-6-light.svg" width="78" height="34" /></picture></a>&nbsp;&nbsp;<a href="https://github.com/Nojatij/Nojatij/issues/new?title=c4%3Areset&body=Reset+Gantry-4+board"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/c4-reset-ru-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/c4-reset-ru-light.svg" /><img alt="Reset" src="./assets/c4-reset-ru-light.svg" width="98" height="34" /></picture></a>
+</p>
+<!-- GAME:END -->
 
 <br/>
 
@@ -116,7 +107,7 @@
 | Репозиторий | PR | Статус | Суть |
 | :--- | :---: | :---: | :--- |
 | [`GriGkos/academic-humanizer`](https://github.com/GriGkos/academic-humanizer) | [#1](https://github.com/GriGkos/academic-humanizer/pull/1) | Merged | Двуязычный апгрейд RU/EN, усиленный Fact Lock, ModernBERT |
-| [`GriGkos/academic-humanizer`](https://github.com/GriGkos/academic-humanizer) | [#2](https://github.com/GriGkos/academic-humanizer/pull/2) | Open | `docx_patch`, Binoculars/Lastde, JSON/strict и парсеры |
+| [`GriGkos/academic-humanizer`](https://github.com/GriGkos/academic-humanizer) | [#2](https://github.com/GriGkos/academic-humanizer/pull/2) | Merged | `docx_patch`, Binoculars/Lastde, JSON/strict и парсеры |
 | [`EmreTekir/anycubic-slicer-mcp`](https://github.com/EmreTekir/anycubic-slicer-mcp) | [#2](https://github.com/EmreTekir/anycubic-slicer-mcp/pull/2) | Open | Поддержка `mcp 2.x` параллельно с `mcp 1.x` |
 </details>
 
@@ -126,8 +117,9 @@
 
 | Направление | Инструменты |
 | :--- | :--- |
+| Фокус | Робототехника, Embodied AI, манипуляция, симуляция |
 | Языки | Python, Go, JavaScript, C#, C++, SQL |
-| Научный ML | PyTorch, NumPy, SciPy, Pandas, PyKrige, HDF5, Jupyter, Matplotlib |
+| ML и наука | PyTorch, NumPy, SciPy, Pandas, PyKrige, HDF5, Jupyter, Matplotlib |
 | AI и автоматизация | Model Context Protocol (MCP), GitHub Actions |
 | Бэкенд и embedded | Gin, GORM, PostgreSQL, Docker Compose, ZeppOS 3+ |
 </details>
@@ -144,7 +136,7 @@
 | [`orange-pi-backup`](https://github.com/Nojatij/orange-pi-backup) | HTML | Сайт | Описание и политика конфиденциальности для Orange Pi Backup |
 | [`WatchdripService`](https://github.com/Nojatij/WatchdripService) | JavaScript | Приложение | Фоновый сервис и виджет данных глюкозы для ZeppOS 3+ |
 | [`res_sim_project`](https://github.com/Nojatij/res_sim_project) | Jupyter | Исследование | Кригинг и моделирование пластов (UNISIM-I-M, COSTA, SPE10) |
-| [`data_driven_project`](https://github.com/Nojatij/data_driven_project) | Jupyter | Исследование | Идентификация УРЧП и прогноз динамики на PDEBench (DMD, SINDy) |
+| [`data_driven_project`](https://github.com/Nojatij/data_driven_project) | Jupyter | Исследование | Идентификация систем и прогноз динамики на PDEBench (DMD, SINDy) |
 | [`user-segmentation-service`](https://github.com/Nojatij/user-segmentation-service) | Go | Бэкенд | REST API (Gin, GORM, PostgreSQL, Docker Compose) |
 | [`Mindbox`](https://github.com/Nojatij/Mindbox) | C# | Архив | Библиотека геометрии с тестами + SQL-задача |
 | [`mvideo_etl`](https://github.com/Nojatij/mvideo_etl) | SQL | Архив | Аналитические SQL-запросы |

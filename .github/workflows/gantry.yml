@@ -1,4 +1,4 @@
-name: Interactive Tic-Tac-Toe Arena
+name: Gantry-4 Connect Four Arena
 
 on:
   issues:
@@ -9,13 +9,13 @@ permissions:
   issues: write
 
 concurrency:
-  group: ttt-arena
+  group: gantry-arena
   cancel-in-progress: false
 
 jobs:
   play:
     name: Process Move
-    if: startsWith(github.event.issue.title, 'ttt:')
+    if: startsWith(github.event.issue.title, 'c4:')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout main
@@ -30,21 +30,21 @@ jobs:
 
       - name: Apply move & re-render board
         env:
-          TTT_ISSUE_TITLE: ${{ github.event.issue.title }}
-          TTT_ISSUE_ACTOR: ${{ github.event.issue.user.login }}
+          C4_ISSUE_TITLE: ${{ github.event.issue.title }}
+          C4_ISSUE_ACTOR: ${{ github.event.issue.user.login }}
           GITHUB_REPOSITORY_OWNER: ${{ github.repository_owner }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-        run: python3 scripts/ttt_bot.py
+        run: python3 scripts/gantry_bot.py
 
       - name: Commit updated game state
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/ttt_state.json assets/ttt-*.svg README.md README.ru.md
+          git add data/c4_state.json assets/c4-*.svg README.md README.ru.md
           if git diff --cached --quiet; then
             echo "No board change."
           else
-            git commit -m "game(ttt): update board [skip ci]"
+            git commit -m "game(c4): update Gantry-4 board [skip ci]"
             git pull --rebase origin main
             git push origin HEAD:main
           fi
@@ -55,10 +55,10 @@ jobs:
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           REPO: ${{ github.repository }}
         run: |
-          if [ -f ttt_reply.txt ]; then
-            BODY="$(cat ttt_reply.txt)"
+          if [ -f c4_reply.txt ]; then
+            BODY="$(cat c4_reply.txt)"
           else
-            BODY="Processed! Return to the profile README to see the updated board."
+            BODY="Move processed — check the profile README for the updated board!"
           fi
           gh issue comment "$ISSUE_NUMBER" -R "$REPO" --body "$BODY"
           gh issue close "$ISSUE_NUMBER" -R "$REPO"

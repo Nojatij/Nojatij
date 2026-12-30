@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Swiss-editorial adaptive Dark/Light SVG generator for Nojatij's GitHub profile.
 
-Zero third-party dependencies (Python 3.12 stdlib only).
-Strictly public GitHub data only — private repos are never read or exposed.
-All SVGs share one strict 1200px Swiss grid rail (x=0 left, x=1200 right).
+Features:
+- Real analytical 2-DOF planar robotic arm inverse kinematics (pure SMIL animated SVG).
+- Strict 1200px Swiss grid rail with master x=600 vertical axis across all plates.
+- Strictly public GitHub data only — private repos are never read or exposed.
+- Zero third-party Python dependencies (stdlib only).
 """
 
 from __future__ import annotations
@@ -22,8 +24,6 @@ ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
 DATA = ROOT / "data"
 
-# Archival monochrome canvas (seamless with GitHub) + ONE restrained vermilion accent.
-# ink3 tuned for WCAG AA (>= 4.5:1) legibility even at 10-11px mono labels.
 THEMES = {
     "dark": {
         "bg": "#0d1117",
@@ -259,7 +259,7 @@ def fetch_public_stats() -> dict:
 
 
 def section_header(num: str, label: str, theme_name: str, right_text: str = "") -> str:
-    """Crisp Swiss flush-left section label bar (zero Markdown code pills, 1200px rail)."""
+    """Crisp Swiss flush-left section label bar (1200px rail)."""
     t = THEMES[theme_name]
     right = (
         f'<text x="1200" y="18" text-anchor="end" font-family="{FONT_MONO}" font-size="10.5" fill="{t["ink3"]}" letter-spacing="0.8">{esc(right_text)}</text>'
@@ -273,87 +273,209 @@ def section_header(num: str, label: str, theme_name: str, right_text: str = "") 
 </svg>'''
 
 
-def solve_burgers_1d(nx: int = 180, total_steps: int = 720, snapshots: int = 14, nu: float = 0.0085):
-    """Real explicit finite-difference integration of 1D viscous Burgers equation:
-    du/dt + u * du/dx = nu * d2u/dx2 on periodic [0, 1].
-    Initial condition steepens cleanly into a sharp viscous shock front.
-    """
-    dx = 1.0 / nx
-    dt_step = 0.00048
-    u = [math.sin(2.0 * math.pi * i / nx) + 0.22 * math.sin(4.0 * math.pi * i / nx) for i in range(nx)]
-    out = [u[:]]
-    snap_every = max(1, total_steps // (snapshots - 1))
+def solve_2dof_ik(x: float, y: float, l1: float, l2: float) -> tuple[float, float]:
+    """Analytical elbow-up 2-link planar inverse kinematics in screen-Y-up coordinates."""
+    r2 = x * x + y * y
+    c2 = max(-1.0, min(1.0, (r2 - l1 * l1 - l2 * l2) / (2.0 * l1 * l2)))
+    s2 = -math.sqrt(max(0.0, 1.0 - c2 * c2))  # Elbow-up posture for crisp industrial silhouette
+    th2 = math.atan2(s2, c2)
+    th1 = math.atan2(y, x) - math.atan2(l2 * s2, l1 + l2 * c2)
+    return th1, th2
 
-    for step in range(1, total_steps + 1):
-        u_new = [0.0] * nx
-        for i in range(nx):
-            im = (i - 1) % nx
-            ip = (i + 1) % nx
-            adv = u[i] * (u[i] - u[im]) / dx if u[i] >= 0 else u[i] * (u[ip] - u[i]) / dx
-            diff = nu * (u[ip] - 2.0 * u[i] + u[im]) / (dx * dx)
-            u_new[i] = u[i] + dt_step * (-adv + diff)
-        u = u_new
-        if step % snap_every == 0 and len(out) < snapshots:
-            out.append(u[:])
-    return out
+
+def ru_plural(n: int, one: str, few: str, many: str) -> str:
+    n = abs(int(n))
+    if n % 10 == 1 and n % 100 != 11:
+        return one
+    if 2 <= n % 10 <= 4 and not (12 <= n % 100 <= 14):
+        return few
+    return many
+
+
+def build_robot_arm_plate(t: dict, theme_name: str) -> str:
+    """Real animated 2-DOF planar arm + levelled gripper with exact TCP IK compensation.
+
+    Pedestal sits cleanly ON TOP of y_ground = 276 with architectural hatching below.
+    Wrist IK solves for (wx - tcp_offset, wy) so the vermilion TCP dot rides DEAD-CENTER
+    on the plotted trajectory and passes cleanly through P₁ and P₂!
+    """
+    bx, by = 806.0, 244.0  # Shoulder pivot (centered cleanly in right plate)
+    y_ground = 276.0
+    l1, l2 = 152.0, 132.0
+    tcp_offset = 21.0  # Wrist pivot -> TCP center inside parallel gripper jaws
+    n_pts = 48
+
+    # Closed industrial pick-place trajectory for the TRUE TCP (strictly inside reachable workspace!)
+    u0 = 0.16
+
+    def target_tcp_world(u: float) -> tuple[float, float]:
+        ang = 2.0 * math.pi * (u + u0)
+        wx = 222.0 + 54.0 * math.cos(ang)
+        wy = 82.0 + 42.0 * math.sin(ang) - 8.0 * math.cos(2.0 * ang)
+        return wx, wy
+
+    j1_vals, j2_vals = [], []
+    ee_path_pts = []
+    for i in range(n_pts + 1):
+        u = i / n_pts
+        tx, ty = target_tcp_world(u)
+        # Exact wrist-pivot compensation so TCP rides ON the curve!
+        th1, th2 = solve_2dof_ik(tx - tcp_offset, ty, l1, l2)
+        ex = bx + l1 * math.cos(th1)
+        ey = by - l1 * math.sin(th1)
+        wx = ex + l2 * math.cos(th1 + th2)
+        wy = ey - l2 * math.sin(th1 + th2)
+        px = wx + tcp_offset  # True TCP (wrist stays level!)
+        py = wy
+        ee_path_pts.append(f"{px:.1f},{py:.1f}")
+        j1_vals.append(f"{-math.degrees(th1):.2f}")
+        j2_vals.append(f"{-math.degrees(th2):.2f}")
+
+    wrist_vals = [f"{(-float(a) - float(b)):.2f}" for a, b in zip(j1_vals, j2_vals)]
+    d1_0 = float(j1_vals[0])
+    d2_0 = float(j2_vals[0])
+    dur = "8s"
+
+    # Ground hatch ticks beneath the bolted datum line
+    hatches = "".join(
+        f'<line x1="{x}" y1="{y_ground}" x2="{x-7}" y2="{y_ground+8}" stroke="{t["rule"]}" stroke-width="1"/>'
+        for x in range(636, 1200, 18)
+    )
+
+    # Pick & place waypoint stations on the TRUE TCP curve (opposite sides of loop)
+    p1w = target_tcp_world(0.0 - u0)  # rightmost-low / pick
+    p2w = target_tcp_world(0.5 - u0)  # leftmost-high / place
+    p1x, p1y = bx + p1w[0], by - p1w[1]
+    p2x, p2y = bx + p2w[0], by - p2w[1]
+
+    # Ghosted kinematic pose silhouettes (motion study depth)
+    ghosts = []
+    for ug in (0.33, 0.66):
+        gtx, gty = target_tcp_world(ug)
+        g1, g2 = solve_2dof_ik(gtx - tcp_offset, gty, l1, l2)
+        gex = bx + l1 * math.cos(g1)
+        gey = by - l1 * math.sin(g1)
+        gwx = gex + l2 * math.cos(g1 + g2)
+        gwy = gey - l2 * math.sin(g1 + g2)
+        ghosts.append(
+            f'<g opacity="0.14" stroke="{t["ink3"]}" stroke-width="1.2" fill="none">'
+            f'<line x1="{bx}" y1="{by}" x2="{gex:.1f}" y2="{gey:.1f}"/>'
+            f'<line x1="{gex:.1f}" y1="{gey:.1f}" x2="{gwx:.1f}" y2="{gwy:.1f}"/>'
+            f'<circle cx="{gex:.1f}" cy="{gey:.1f}" r="4.5"/>'
+            f'<circle cx="{gwx + tcp_offset:.1f}" cy="{gwy:.1f}" r="3"/>'
+            f'</g>'
+        )
+
+    r_max = l1 + l2
+    arc_svg = (
+        f'<circle cx="{bx}" cy="{by}" r="{r_max:.0f}" fill="none" stroke="{t["rule"]}" stroke-width="1" stroke-dasharray="4 5"/>'
+        f'<circle cx="{bx}" cy="{by}" r="110" fill="none" stroke="{t["rule"]}" stroke-width="0.9" stroke-dasharray="2 6"/>'
+    )
+
+    ee_d = "M" + " L".join(ee_path_pts) + " Z"
+
+    return f'''<g clip-path="url(#arm-clip-{theme_name})">
+    <!-- Subtle vertical datum & reachable workspace arcs -->
+    <line x1="{bx}" y1="62" x2="{bx}" y2="{y_ground}" stroke="{t['rule']}" stroke-width="1" stroke-dasharray="3 4"/>
+    {arc_svg}
+
+    <!-- Ground datum & architectural hatching (pedestal sits ON TOP!) -->
+    <line x1="628" y1="{y_ground}" x2="1200" y2="{y_ground}" stroke="{t['rule_strong']}" stroke-width="1.4"/>
+    {hatches}
+
+    <!-- Subtle ghost poses (motion study trail) -->
+    {''.join(ghosts)}
+
+    <!-- True TCP trajectory trace (signal vermilion) -->
+    <path d="{ee_d}" fill="none" stroke="{t['accent']}" stroke-width="1.6" opacity="0.9" stroke-dasharray="5 3"/>
+
+    <!-- Pick / place datum reticles (exact on-curve TCP waypoints) -->
+    <g stroke="{t['ink3']}" stroke-width="1" fill="none">
+      <circle cx="{p1x:.1f}" cy="{p1y:.1f}" r="6.5"/>
+      <line x1="{p1x-10:.1f}" y1="{p1y:.1f}" x2="{p1x+10:.1f}" y2="{p1y:.1f}"/>
+      <line x1="{p1x:.1f}" y1="{p1y-10:.1f}" x2="{p1x:.1f}" y2="{p1y+10:.1f}"/>
+      <circle cx="{p2x:.1f}" cy="{p2y:.1f}" r="5.5"/>
+    </g>
+
+    <!-- Heavy industrial pedestal bolted cleanly ON TOP of ground datum -->
+    <polygon points="{bx-32:.1f},{y_ground-2:.1f} {bx-22:.1f},{by+4:.1f} {bx+22:.1f},{by+4:.1f} {bx+32:.1f},{y_ground-2:.1f}" fill="{t['panel']}" stroke="{t['rule_strong']}" stroke-width="1.4"/>
+    <rect x="{bx-44:.1f}" y="{y_ground-6:.1f}" width="88" height="6" fill="{t['ink']}" />
+    <circle cx="{bx-20:.1f}" cy="{y_ground-12:.1f}" r="2" fill="{t['ink3']}"/>
+    <circle cx="{bx+20:.1f}" cy="{y_ground-12:.1f}" r="2" fill="{t['ink3']}"/>
+
+    <!-- Animated 2-DOF + level-wrist kinematic chain -->
+    <g transform="translate({bx},{by})">
+      <g transform="rotate({d1_0:.2f})">
+        <animateTransform attributeName="transform" type="rotate" values="{';'.join(j1_vals)}" dur="{dur}" repeatCount="indefinite"/>
+        <polygon points="0,-11.5 {l1:.0f},-8 {l1:.0f},8 0,11.5" fill="{t['panel']}" stroke="{t['ink']}" stroke-width="1.6"/>
+        <line x1="18" y1="0" x2="{l1-18:.0f}" y2="0" stroke="{t['rule_strong']}" stroke-width="1" stroke-dasharray="4 3"/>
+
+        <g transform="translate({l1:.0f},0)">
+          <g transform="rotate({d2_0:.2f})">
+            <animateTransform attributeName="transform" type="rotate" values="{';'.join(j2_vals)}" dur="{dur}" repeatCount="indefinite"/>
+            <polygon points="0,-8.5 {l2:.0f},-6 {l2:.0f},6 0,8.5" fill="{t['panel']}" stroke="{t['ink']}" stroke-width="1.5"/>
+            <line x1="16" y1="0" x2="{l2-16:.0f}" y2="0" stroke="{t['ink3']}" stroke-width="0.9"/>
+
+            <g transform="translate({l2:.0f},0)">
+              <g transform="rotate({-d1_0-d2_0:.2f})">
+                <animateTransform attributeName="transform" type="rotate" values="{';'.join(wrist_vals)}" dur="{dur}" repeatCount="indefinite"/>
+                <rect x="-5" y="-5" width="10" height="10" fill="{t['bg']}" stroke="{t['ink']}" stroke-width="1.4"/>
+                <line x1="5" y1="0" x2="13" y2="0" stroke="{t['ink']}" stroke-width="1.5"/>
+                <polyline points="13,-8.5 21,-8.5 24,-5" fill="none" stroke="{t['ink']}" stroke-width="1.6"/>
+                <polyline points="13,8.5 21,8.5 24,5" fill="none" stroke="{t['ink']}" stroke-width="1.6"/>
+                <!-- Vermilion TCP riding EXACTLY on trajectory -->
+                <circle cx="{tcp_offset:.0f}" cy="0" r="3.8" fill="{t['accent']}"/>
+              </g>
+            </g>
+          </g>
+          <circle cx="0" cy="0" r="9.5" fill="{t['bg']}" stroke="{t['ink']}" stroke-width="1.6"/>
+          <circle cx="0" cy="0" r="3.2" fill="{t['ink']}"/>
+        </g>
+      </g>
+      <circle cx="0" cy="0" r="13" fill="{t['bg']}" stroke="{t['ink']}" stroke-width="1.8"/>
+      <circle cx="0" cy="0" r="4.5" fill="{t['accent']}"/>
+    </g>
+
+    <!-- Clean unobstructed technical callouts -->
+    <text x="{bx+8:.1f}" y="76" font-family="{FONT_MONO}" font-size="9.5" fill="{t['ink3']}">+Z</text>
+    <text x="1194" y="{y_ground-9:.1f}" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" fill="{t['ink3']}">+X</text>
+    <text x="{bx-46:.1f}" y="{by+4:.1f}" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" fill="{t['ink3']}">O(0,0)</text>
+    <text x="{p1x+14:.1f}" y="{p1y+4:.1f}" font-family="{FONT_MONO}" font-size="9.8" fill="{t['ink2']}">P₁</text>
+    <text x="{p2x-26:.1f}" y="{p2y+4:.1f}" font-family="{FONT_MONO}" font-size="9.8" fill="{t['ink2']}">P₂</text>
+  </g>'''
 
 
 def build_hero(theme_name: str, lang_ui: str = "en") -> str:
     t = THEMES[theme_name]
-    snapshots = solve_burgers_1d()
-
-    # Right column spans strictly x=628..1200 (28px gutter from master x=600 axis)
-    x0, x1 = 628.0, 1200.0
-    # Compute global min/max so ALL curves fit cleanly inside y=[72, 276]
-    max_abs = max(max(abs(v) for v in prof) for prof in snapshots) or 1.0
-    y_top, y_bot = 98.0, 250.0
-    amp = 24.0  # Max vertical excursion strictly <= 24px -> bounds [74, 274] inside [60, 294]
-    n_snap = len(snapshots)
-
-    ridge_svg = []
-    for idx, prof in enumerate(snapshots):
-        frac = idx / max(1, n_snap - 1)
-        base_y = y_top + frac * (y_bot - y_top)
-        pts = []
-        for i, val in enumerate(prof):
-            px = x0 + (i / (len(prof) - 1)) * (x1 - x0)
-            py = base_y - (val / max_abs) * amp
-            pts.append(f"{px:.1f},{py:.1f}")
-        d_line = "M" + " L".join(pts)
-        # Occluding fill extends well below trough so back curves never bleed through
-        fill_bot = base_y + amp + 24.0
-        d_fill = f"M{x0:.1f},{fill_bot:.1f} L" + " L".join(pts) + f" L{x1:.1f},{fill_bot:.1f} Z"
-        is_last = idx == n_snap - 1
-        stroke = t["accent"] if is_last else (t["ink"] if idx >= n_snap - 3 else t["ink3"])
-        sw = "2.1" if is_last else ("1.15" if idx >= n_snap - 3 else "0.95")
-        op = "1" if is_last else f"{(0.42 if theme_name == 'dark' else 0.48) + 0.44 * frac:.2f}"
-        ridge_svg.append(f'<path d="{d_fill}" fill="{t["bg"]}" stroke="none"/>')
-        ridge_svg.append(f'<path d="{d_line}" fill="none" stroke="{stroke}" stroke-width="{sw}" opacity="{op}" stroke-linejoin="round"/>')
+    arm_svg = build_robot_arm_plate(t, theme_name)
 
     if lang_ui == "en":
         eyebrow = "INDEX  /  00"
-        subtitle = "AI / MCP tooling, scientific ML, embedded &amp; backend systems."
-        meta_line = "GITHUB.COM/NOJATIJ  ·  PUBLIC INDEX  ·  EST. 2017"
-        fig_lbl = "FIG. 01 — BURGERS 1D"
-        slices_lbl = "ν = 0.0085  ·  14 time slices"
-        front_lbl = "t → shock front"
+        subtitle = "Robotics engineer — embodied AI, tooling &amp; systems."
+        meta_line = "GITHUB.COM/NOJATIJ  ·  ROBOTICS &amp; SOFTWARE  ·  EST. 2017"
+        fig_lbl = "FIG. 01 — 2-DOF MANIPULATOR"
+        eq_lbl = "IK · θ₁, θ₂(t)"
+        foot_l = "l₁ = 152  ·  l₂ = 132"
+        foot_m = "closed pick–place loop"
+        foot_r = "TCP trajectory"
     else:
         eyebrow = "ИНДЕКС  /  00"
-        subtitle = "AI / MCP-инструменты, научный ML, embedded и бэкенд-системы."
-        meta_line = "GITHUB.COM/NOJATIJ  ·  ПУБЛИЧНЫЙ ИНДЕКС  ·  С 2017"
-        fig_lbl = "РИС. 01 — БЮРГЕРС 1D"
-        slices_lbl = "ν = 0.0085  ·  14 шагов по t"
-        front_lbl = "t → фронт волны"
+        subtitle = "Инженер-робототехник — embodied AI, инструменты и системы."
+        meta_line = "GITHUB.COM/NOJATIJ  ·  РОБОТОТЕХНИКА И КОД  ·  С 2017"
+        fig_lbl = "РИС. 01 — МАНИПУЛЯТОР 2-DOF"
+        eq_lbl = "ОЗК · θ₁, θ₂(t)"
+        foot_l = "l₁ = 152  ·  l₂ = 132"
+        foot_m = "замкнутый цикл pick–place"
+        foot_r = "траектория TCP"
 
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="100%" role="img" aria-label="Egor Balakin — Nojatij">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="100%" role="img" aria-label="Egor Balakin — Robotics Engineer">
   <defs>
-    <clipPath id="burgers-clip-{theme_name}">
-      <rect x="626" y="56" width="576" height="238"/>
+    <clipPath id="arm-clip-{theme_name}">
+      <rect x="626" y="54" width="576" height="236"/>
     </clipPath>
   </defs>
   <rect x="0" y="0" width="1200" height="340" fill="{t['bg']}"/>
 
-  <!-- Strict full-width structural rules -->
   <line x1="0" y1="1" x2="1200" y2="1" stroke="{t['rule_strong']}" stroke-width="1.2"/>
   <line x1="0" y1="339" x2="1200" y2="339" stroke="{t['rule']}" stroke-width="1"/>
 
@@ -374,25 +496,22 @@ def build_hero(theme_name: str, lang_ui: str = "en") -> str:
     <text x="0" y="317" font-family="{FONT_MONO}" font-size="10.5" fill="{t['ink3']}" letter-spacing="0.9">{meta_line}</text>
   </g>
 
-  <!-- Right Column: Real 1D Viscous Burgers Equation Evolution Plate (x=628..1200) -->
+  <!-- Right Column: Animated 2-DOF Robotic Manipulator Blueprint (x=628..1200) -->
   <g>
     <text x="628" y="41.5" font-family="{FONT_MONO}" font-size="11" font-weight="600" fill="{t['ink2']}" letter-spacing="1.2">{fig_lbl}</text>
-    <text x="1200" y="41.5" text-anchor="end" font-family="{FONT_MONO}" font-size="10.8" fill="{t['ink3']}">∂u/∂t + u·∂u/∂x = ν·∂²u/∂x²</text>
+    <text x="1200" y="41.5" text-anchor="end" font-family="{FONT_MONO}" font-size="10.8" fill="{t['ink3']}">{eq_lbl}</text>
 
-    <g clip-path="url(#burgers-clip-{theme_name})">
-      {''.join(ridge_svg)}
-    </g>
+    {arm_svg}
 
     <line x1="628" y1="296" x2="1200" y2="296" stroke="{t['rule']}" stroke-width="1"/>
-    <text x="628" y="317" font-family="{FONT_MONO}" font-size="10.2" fill="{t['ink3']}">x ∈ [0, 1]</text>
-    <text x="914" y="317" text-anchor="middle" font-family="{FONT_MONO}" font-size="10.2" fill="{t['ink3']}">{slices_lbl}</text>
-    <text x="1200" y="317" text-anchor="end" font-family="{FONT_MONO}" font-size="10.2" fill="{t['accent']}" font-weight="600">{front_lbl}</text>
+    <text x="628" y="317" font-family="{FONT_MONO}" font-size="10.2" fill="{t['ink3']}">{foot_l}</text>
+    <text x="914" y="317" text-anchor="middle" font-family="{FONT_MONO}" font-size="10.2" fill="{t['ink3']}">{foot_m}</text>
+    <text x="1200" y="317" text-anchor="end" font-family="{FONT_MONO}" font-size="10.2" fill="{t['accent']}" font-weight="600">{foot_r}</text>
   </g>
 </svg>'''
 
 
 def build_ledger(stats: dict, theme_name: str, lang_ui: str = "en") -> str:
-    """Swiss editorial activity sheet — 1200px rail, built-in section header, zero clipping."""
     t = THEMES[theme_name]
 
     raw_langs = stats.get("lang_bytes", {})
@@ -402,7 +521,7 @@ def build_ledger(stats: dict, theme_name: str, lang_ui: str = "en") -> str:
     top_langs = sorted(lang_bytes.items(), key=lambda kv: kv[1], reverse=True)[:5]
 
     shades = [t["accent"], t["bar_hi"], t["bar_mid"], t["bar_lo"], t["bar_dim"]]
-    bar_w = 572.0  # Aligns cleanly x=0..572 matching hero left column guide!
+    bar_w = 572.0
     bx = 0.0
     segs = []
     legend = []
@@ -412,7 +531,6 @@ def build_ledger(stats: dict, theme_name: str, lang_ui: str = "en") -> str:
         col = shades[min(i, len(shades) - 1)]
         segs.append(f'<rect x="{bx:.1f}" y="0" width="{max(2.0, sw - 2.0):.1f}" height="10" fill="{col}"/>')
         bx += sw
-        # Crisp 2-column tabular legend (3 rows left, 2 rows right) — zero ambiguous Gestalt spacing!
         col_i = 0 if i < 3 else 1
         row_i = i if i < 3 else i - 3
         lx = col_i * 300
@@ -423,7 +541,6 @@ def build_ledger(stats: dict, theme_name: str, lang_ui: str = "en") -> str:
             f'<text x="{lx+272}" y="{ly}" text-anchor="end" font-family="{FONT_MONO}" font-size="12" fill="{t["ink2"]}">{pct:.1f}%</text>'
         )
 
-    # 12-month bar chart aligned strictly x=628..1200 (width 572, symmetric 28px gutter from x=600)
     monthly = stats.get("monthly") or [0] * 12
     labels = stats.get("month_labels") or [""] * 12
     m_max = max(max(monthly), 1)
@@ -451,6 +568,8 @@ def build_ledger(stats: dict, theme_name: str, lang_ui: str = "en") -> str:
     fork_n = int(stats.get("fork_repos", 0))
     n_langs = len(code_langs) if code_langs else len(raw_langs)
 
+    m_w = ru_plural(stats["prs_merged"], "принят", "приняты", "принято")
+    o_w = ru_plural(stats["prs_open"], "открыт", "открыты", "открыто")
     if lang_ui == "en":
         sec_lbl = "01  /  ACTIVITY LEDGER"
         kpis = [
@@ -469,7 +588,7 @@ def build_ledger(stats: dict, theme_name: str, lang_ui: str = "en") -> str:
             ("НА GITHUB", f"{stats['age_years']}г", f"с {stats['created_at'][:4]} года"),
             ("ПУБЛИЧНЫХ РЕПО", f"{stats['public_repos']}", f"своих: {own_n} · форков: {fork_n}"),
             ("КОНТРИБУЦИЙ", f"{stats['total_contrib']}", f"{stats['ytd_commits']} коммитов за год"),
-            ("OPEN-SOURCE PR", f"{stats['prs_merged'] + stats['prs_open']}", f"{stats['prs_merged']} принят · {stats['prs_open']} открыто"),
+            ("OPEN-SOURCE PR", f"{stats['prs_merged'] + stats['prs_open']}", f"{stats['prs_merged']} {m_w} · {stats['prs_open']} {o_w}"),
         ]
         lang_hdr = "ЯЗЫКИ КОДА"
         act_hdr = "АКТИВНОСТЬ ЗА 12 МЕСЯЦЕВ"
@@ -482,7 +601,6 @@ def build_ledger(stats: dict, theme_name: str, lang_ui: str = "en") -> str:
         if i > 0:
             kpi_svg.append(f'<line x1="{x}" y1="0" x2="{x}" y2="112" stroke="{t["rule"]}" stroke-width="1"/>')
         px = x + (0 if i == 0 else 28)
-        # All 4 numerals strictly solid ink — zero inverted vermilion hierarchy on smallest count!
         kpi_svg.append(
             f'<text x="{px}" y="22" font-family="{FONT_MONO}" font-size="10.5" font-weight="600" fill="{t["ink3"]}" letter-spacing="1.2">{esc(label)}</text>'
             f'<text x="{px}" y="76" font-family="{FONT_SANS}" font-size="50" font-weight="700" letter-spacing="-1.6" fill="{t["ink"]}">{esc(big)}</text>'
@@ -492,18 +610,15 @@ def build_ledger(stats: dict, theme_name: str, lang_ui: str = "en") -> str:
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 364" width="100%" role="img" aria-label="Public GitHub activity ledger">
   <rect x="0" y="0" width="1200" height="364" fill="{t['bg']}"/>
 
-  <!-- Built-in Swiss section header -->
   <rect x="0" y="7" width="6" height="6" fill="{t['accent']}"/>
   <text x="16" y="14" font-family="{FONT_MONO}" font-size="11" font-weight="600" fill="{t['ink2']}" letter-spacing="1.4">{sec_lbl}</text>
 
-  <!-- Top KPI Band -->
   <line x1="0" y1="30" x2="1200" y2="30" stroke="{t['rule_strong']}" stroke-width="1.2"/>
   <g transform="translate(0, 44)">
     {''.join(kpi_svg)}
   </g>
   <line x1="0" y1="170" x2="1200" y2="170" stroke="{t['rule']}" stroke-width="1"/>
 
-  <!-- Bottom Split locked to master x=600 axis: Left (0..572) | Divider (600) | Right (628..1200) -->
   <g transform="translate(0, 198)">
     <text x="0" y="0" font-family="{FONT_MONO}" font-size="10.5" font-weight="600" fill="{t['ink3']}" letter-spacing="1.2">{esc(lang_hdr)}</text>
     <g transform="translate(0, 18)">
@@ -524,41 +639,39 @@ def build_ledger(stats: dict, theme_name: str, lang_ui: str = "en") -> str:
     </g>
   </g>
 
-  <!-- Bottom rule with generous label clearance (y=298 labels vs y=324 rule!) -->
   <line x1="0" y1="324" x2="1200" y2="324" stroke="{t['rule']}" stroke-width="1"/>
   <text x="0" y="346" font-family="{FONT_MONO}" font-size="10.2" fill="{t['ink3']}" letter-spacing="0.5">{esc(foot_l)}</text>
   <text x="1200" y="346" text-anchor="end" font-family="{FONT_MONO}" font-size="10.2" fill="{t['ink3']}" letter-spacing="0.5">{esc(foot_r)}</text>
 </svg>'''
 
 
-# Ordered intentionally: real PDE work matching Fig. 01 leads, followed by active upstream PRs & product/backend work.
 PROJECTS = [
     {
         "num": "01",
-        "slug": "data_driven_project",
-        "title": "data_driven_project",
-        "role_en": "Jupyter · PyTorch",
-        "role_ru": "Jupyter · PyTorch",
-        "desc_en": "PDE discovery and dynamics forecasting on PDEBench (1D Burgers, Advection) via DMD and SINDy.",
-        "desc_ru": "Идентификация УРЧП и прогноз динамики на PDEBench (1D Burgers, Advection) через DMD и SINDy.",
+        "slug": "anycubic-slicer-mcp",
+        "title": "anycubic-slicer-mcp",
+        "role_en": "Python · PR #2 open",
+        "role_ru": "Python · PR #2 открыт",
+        "desc_en": "MCP server for slicing, inspecting and previewing 3D prints in Anycubic Slicer Next (MCP 1.x / 2.x).",
+        "desc_ru": "MCP-сервер для слайсинга и превью 3D-печати в Anycubic Slicer Next (MCP 1.x / 2.x).",
     },
     {
         "num": "02",
         "slug": "academic-humanizer-ru",
         "title": "academic-humanizer-ru",
-        "role_en": "Python · PR #1 merged",
-        "role_ru": "Python · PR #1 принят",
+        "role_en": "Python · PR #1–2 merged",
+        "role_ru": "Python · PR #1–2 приняты",
         "desc_en": "Offline Russian/English academic editing toolkit (DOCX/OMML, LaTeX, Markdown) with Fact Lock.",
         "desc_ru": "Офлайн-редактура научных текстов RU/EN (DOCX/OMML, LaTeX, Markdown) с Fact Lock.",
     },
     {
         "num": "03",
-        "slug": "anycubic-slicer-mcp",
-        "title": "anycubic-slicer-mcp",
-        "role_en": "Python · PR #2 open",
-        "role_ru": "Python · PR #2 открыт",
-        "desc_en": "MCP server for slicing, inspecting and previewing prints in Anycubic Slicer Next (MCP 1.x / 2.x).",
-        "desc_ru": "MCP-сервер для слайсинга и превью 3D-печати в Anycubic Slicer Next (MCP 1.x / 2.x).",
+        "slug": "WatchdripService",
+        "title": "WatchdripService",
+        "role_en": "JS · ZeppOS · 1 fork",
+        "role_ru": "JS · ZeppOS · 1 форк",
+        "desc_en": "Background glucose data service, shortcut card and watch widget for ZeppOS 3+ wearables.",
+        "desc_ru": "Фоновый сервис и виджет данных глюкозы для часов на ZeppOS 3+.",
     },
     {
         "num": "04",
@@ -571,12 +684,12 @@ PROJECTS = [
     },
     {
         "num": "05",
-        "slug": "WatchdripService",
-        "title": "WatchdripService",
-        "role_en": "JS · ZeppOS · 1 fork",
-        "role_ru": "JS · ZeppOS · 1 форк",
-        "desc_en": "Background glucose data service, shortcut card and watch widget for ZeppOS 3+ wearables.",
-        "desc_ru": "Фоновый сервис и виджет данных глюкозы для часов на ZeppOS 3+.",
+        "slug": "data_driven_project",
+        "title": "data_driven_project",
+        "role_en": "Jupyter · PyTorch",
+        "role_ru": "Jupyter · PyTorch",
+        "desc_en": "System identification and dynamics forecasting on PDEBench datasets via DMD and SINDy.",
+        "desc_ru": "Идентификация систем и прогноз динамики на PDEBench методами DMD и SINDy.",
     },
     {
         "num": "06",
@@ -591,7 +704,6 @@ PROJECTS = [
 
 
 def build_project_row(proj: dict, repo_info: dict, theme_name: str, lang_ui: str) -> str:
-    """Strict tabular Swiss index row: [0..36] idx | [48..840] title+desc | [860..1085] role | [1152] year | [1200] arrow."""
     t = THEMES[theme_name]
     desc = proj["desc_en"] if lang_ui == "en" else proj["desc_ru"]
     role = proj["role_en"] if lang_ui == "en" else proj["role_ru"]
@@ -612,17 +724,14 @@ def build_project_row(proj: dict, repo_info: dict, theme_name: str, lang_ui: str
 
 
 def build_contrib_matrix(stats: dict, theme_name: str, lang_ui: str = "en") -> str:
-    """Custom Swiss 52-week monochrome + single-vermilion contribution matrix SVG."""
     t = THEMES[theme_name]
     weeks = stats.get("weeks") or []
     if not weeks:
-        # Fallback placeholder grid if offline without cache
         weeks = [[{"date": "", "count": 0} for _ in range(7)] for _ in range(52)]
     weeks = weeks[-53:]
     n_weeks = len(weeks)
     max_c = max((d["count"] for w in weeks for d in w), default=0)
 
-    # Fit seamlessly across x=0..1200 with generous crisp cells
     gap = 4.0
     cell = (1200.0 - gap * (n_weeks - 1)) / n_weeks
     ox, oy = 0.0, 68.0
@@ -651,7 +760,6 @@ def build_contrib_matrix(stats: dict, theme_name: str, lang_ui: str = "en") -> s
             ym = w[0]["date"][:7]
             if ym != prev_m:
                 prev_m = ym
-                # Skip partial first-week month if the next week starts a new month (avoids "Dec Jan" collision)
                 next_ym = weeks[wi + 1][0]["date"][:7] if (wi + 1 < n_weeks and weeks[wi + 1] and weeks[wi + 1][0].get("date")) else ym
                 if (x - last_lbl_x >= 46.0) and not (wi == 0 and next_ym != ym) and (wi < n_weeks - 1):
                     m_en = dt.datetime.strptime(ym, "%Y-%m").strftime("%b")
@@ -727,7 +835,7 @@ def main() -> None:
                 encoding="utf-8",
             )
             (ASSETS / f"sec-play{sfx}-{theme_name}.svg").write_text(
-                section_header("04", "INTERACTIVE — PLAY" if lang_ui == "en" else "ИНТЕРАКТИВ — ИГРА", theme_name, "CLICK A SQUARE" if lang_ui == "en" else "КЛИК ПО КЛЕТКЕ"),
+                section_header("04", "INTERACTIVE — CONNECT FOUR" if lang_ui == "en" else "ИНТЕРАКТИВ — ЧЕТЫРЕ В РЯД", theme_name, "DROP A DISC ↓" if lang_ui == "en" else "БРОСЬ ФИШКУ ↓"),
                 encoding="utf-8",
             )
             (ASSETS / f"sec-appendix{sfx}-{theme_name}.svg").write_text(
@@ -741,7 +849,7 @@ def main() -> None:
                     encoding="utf-8",
                 )
 
-    print(f"Generated Iter-2 Swiss editorial SVGs in {ASSETS} (public_repos={stats['public_repos']}, total_contrib={stats['total_contrib']})")
+    print(f"Generated Robotics Swiss editorial SVGs in {ASSETS} (public_repos={stats['public_repos']}, total_contrib={stats['total_contrib']})")
 
 
 if __name__ == "__main__":

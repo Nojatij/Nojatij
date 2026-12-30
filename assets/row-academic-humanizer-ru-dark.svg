@@ -4,7 +4,7 @@
   <text x="0" y="34" font-family="'IBM Plex Mono', 'SFMono-Regular', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#848d97">02</text>
   <text x="48" y="35" font-family="'Helvetica Neue', 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19.5" font-weight="600" letter-spacing="-0.25" fill="#edf0f3">academic-humanizer-ru</text>
   <text x="48" y="57" font-family="'Helvetica Neue', 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13.5" fill="#a3acb6">Offline Russian/English academic editing toolkit (DOCX/OMML, LaTeX, Markdown) with Fact Lock.</text>
-  <text x="1084" y="35" text-anchor="end" font-family="'IBM Plex Mono', 'SFMono-Regular', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="11.5" fill="#a3acb6">Python · PR #1 merged</text>
+  <text x="1084" y="35" text-anchor="end" font-family="'IBM Plex Mono', 'SFMono-Regular', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="11.5" fill="#a3acb6">Python · PR #1–2 merged</text>
   <text x="1156" y="35" text-anchor="end" font-family="'IBM Plex Mono', 'SFMono-Regular', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="11.5" fill="#848d97">2026</text>
   <text x="1200" y="36" text-anchor="end" font-family="'Helvetica Neue', 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="18.5" fill="#a3acb6">↗</text>
   <line x1="0" y1="75" x2="1200" y2="75" stroke="#272e37" stroke-width="1"/>
