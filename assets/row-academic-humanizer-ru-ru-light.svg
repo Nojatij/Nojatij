@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 76" width="100%" role="img" aria-label="academic-humanizer-ru">
+  <rect x="0" y="0" width="1200" height="76" fill="#ffffff"/>
+  
+  <text x="0" y="34" font-family="'IBM Plex Mono', 'SFMono-Regular', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#636c76">02</text>
+  <text x="48" y="35" font-family="'Helvetica Neue', 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19.5" font-weight="600" letter-spacing="-0.25" fill="#14171a">academic-humanizer-ru</text>
+  <text x="48" y="57" font-family="'Helvetica Neue', 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13.5" fill="#4a535d">Офлайн-редактура научных текстов RU/EN (DOCX/OMML, LaTeX, Markdown) с Fact Lock.</text>
+  <text x="1084" y="35" text-anchor="end" font-family="'IBM Plex Mono', 'SFMono-Regular', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="11.5" fill="#4a535d">Python · PR #1 принят</text>
+  <text x="1156" y="35" text-anchor="end" font-family="'IBM Plex Mono', 'SFMono-Regular', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="11.5" fill="#636c76">2026</text>
+  <text x="1200" y="36" text-anchor="end" font-family="'Helvetica Neue', 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="18.5" fill="#4a535d">↗</text>
+  <line x1="0" y1="75" x2="1200" y2="75" stroke="#dfe4ea" stroke-width="1"/>
+</svg>
