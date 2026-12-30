@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+ttt_reply.txt
+.DS_Store

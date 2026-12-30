@@ -1,0 +1,150 @@
+{
+  "username": "Nojatij",
+  "name": "Egor Balakin",
+  "created_at": "2017-03-22",
+  "age_years": 9,
+  "public_repos": 13,
+  "followers": 2,
+  "following": 2,
+  "stars": 0,
+  "forks": 1,
+  "ytd_commits": 22,
+  "ytd_prs": 3,
+  "total_contrib": 31,
+  "prs_merged": 1,
+  "prs_open": 2,
+  "latest_repo": "academic-humanizer-ru",
+  "latest_push": "2026-12-30",
+  "lang_bytes": {
+    "HTML": 2601,
+    "JavaScript": 61785,
+    "Jupyter Notebook": 30613671,
+    "C++": 12707,
+    "Python": 30586,
+    "Go": 14230,
+    "Dockerfile": 674,
+    "C#": 4099
+  },
+  "monthly": [
+    0,
+    0,
+    2,
+    0,
+    19,
+    0,
+    1,
+    0,
+    0,
+    0,
+    2,
+    7
+  ],
+  "month_labels": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec"
+  ],
+  "repos": {
+    "academic-humanizer-ru": {
+      "stars": 0,
+      "forks": 0,
+      "language": "Multi",
+      "pushed_at": "2026-12-30",
+      "is_fork": true
+    },
+    "anycubic-slicer-mcp": {
+      "stars": 0,
+      "forks": 0,
+      "language": "Multi",
+      "pushed_at": "2026-12-28",
+      "is_fork": true
+    },
+    "orange-pi-backup": {
+      "stars": 0,
+      "forks": 0,
+      "language": "HTML",
+      "pushed_at": "2026-11-15",
+      "is_fork": false
+    },
+    "WatchdripService": {
+      "stars": 0,
+      "forks": 1,
+      "language": "Multi",
+      "pushed_at": "2026-07-21",
+      "is_fork": false
+    },
+    "res_sim_project": {
+      "stars": 0,
+      "forks": 0,
+      "language": "Jupyter Notebook",
+      "pushed_at": "2026-05-27",
+      "is_fork": false
+    },
+    "data_driven_project": {
+      "stars": 0,
+      "forks": 0,
+      "language": "Jupyter Notebook",
+      "pushed_at": "2026-05-26",
+      "is_fork": false
+    },
+    "progs_python": {
+      "stars": 0,
+      "forks": 0,
+      "language": "Jupyter Notebook",
+      "pushed_at": "2023-11-07",
+      "is_fork": false
+    },
+    "tree_node": {
+      "stars": 0,
+      "forks": 0,
+      "language": "C++",
+      "pushed_at": "2023-11-07",
+      "is_fork": false
+    },
+    "klient_server": {
+      "stars": 0,
+      "forks": 0,
+      "language": "Python",
+      "pushed_at": "2023-11-06",
+      "is_fork": false
+    },
+    "ml_courses": {
+      "stars": 0,
+      "forks": 0,
+      "language": "Jupyter Notebook",
+      "pushed_at": "2023-09-12",
+      "is_fork": false
+    },
+    "user-segmentation-service": {
+      "stars": 0,
+      "forks": 0,
+      "language": "Go",
+      "pushed_at": "2023-08-31",
+      "is_fork": false
+    },
+    "mvideo_etl": {
+      "stars": 0,
+      "forks": 0,
+      "language": "Multi",
+      "pushed_at": "2023-06-28",
+      "is_fork": false
+    },
+    "Mindbox": {
+      "stars": 0,
+      "forks": 0,
+      "language": "C#",
+      "pushed_at": "2023-02-07",
+      "is_fork": false
+    }
+  },
+  "updated_at": "2026-12-30 12:06 UTC"
+}
